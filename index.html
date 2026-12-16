@@ -1,0 +1,2668 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e17">
+<title>Renclouds Tools • Auto React Channel</title>
+<style>
+  :root {
+    --bg: #0b0e17;
+    --surface: #121726;
+    --surface-2: #182034;
+    --surface-3: #1f2942;
+    --border: rgba(255, 255, 255, .09);
+    --border-strong: rgba(255, 255, 255, .17);
+    --text: #f4f6fc;
+    --muted: #94a0b8;
+    --primary: #7c5cff;
+    --primary-2: #ff4fa3;
+    --cyan: #38bdf8;
+    --ok: #22c55e;
+    --bad: #ef4444;
+    --warn: #f59e0b;
+    --radius: 18px;
+    --radius-sm: 12px;
+    --nav-h: 68px;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    padding: 16px 14px 28px;
+    background-image:
+      radial-gradient(circle at 50% -12%, rgba(124, 92, 255, .26), transparent 52%),
+      radial-gradient(circle at 90% 18%, rgba(255, 79, 163, .10), transparent 45%),
+      radial-gradient(circle at 12% 78%, rgba(56, 189, 248, .07), transparent 45%);
+  }
+
+  body.has-bottom-nav {
+    padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 22px);
+  }
+
+  .app {
+    width: 100%;
+    max-width: 540px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Animations */
+  @keyframes iconFloat {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(-2.5px) rotate(-3deg); }
+  }
+  @keyframes iconPop {
+    0% { transform: scale(.86); }
+    60% { transform: scale(1.14); }
+    100% { transform: scale(1); }
+  }
+  @keyframes iconPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.12); opacity: .82; }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes dashFlow {
+    to { stroke-dashoffset: -48; }
+  }
+
+  .anim-float { display: inline-flex; animation: iconFloat 2.8s ease-in-out infinite; }
+  .anim-pulse { display: inline-flex; animation: iconPulse 2.2s ease-in-out infinite; }
+
+  .ico {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ico-xs { width: 13px; height: 13px; }
+  .ico-sm { width: 15px; height: 15px; }
+  .ico-lg { width: 22px; height: 22px; }
+
+  /* Cards & Headers */
+  .card {
+    background: linear-gradient(180deg, rgba(255,255,255,.02), transparent 65%), var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .28);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .logo-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff;
+    flex: none;
+    box-shadow: 0 6px 20px rgba(124, 92, 255, .36);
+  }
+
+  .brand-title {
+    font-size: 16.5px;
+    font-weight: 750;
+    letter-spacing: -.01em;
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .15s ease, opacity .15s ease, box-shadow .15s ease;
+    box-shadow: 0 4px 16px rgba(124, 92, 255, .28);
+  }
+  .btn:hover:not(:disabled) { box-shadow: 0 6px 22px rgba(124, 92, 255, .42); }
+  .btn:active:not(:disabled) { transform: scale(.98); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+
+  .btn-ghost {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  .btn-ghost:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background: var(--surface-3);
+    box-shadow: none;
+  }
+
+  /* Landing */
+  #landing { display: block; }
+  .landing-hero {
+    text-align: center;
+    padding: 24px 20px 20px;
+    background:
+      linear-gradient(180deg, rgba(124, 92, 255, .14), transparent 72%),
+      var(--surface);
+  }
+  .hero-svg-banner {
+    width: 100%;
+    max-width: 460px;
+    height: 76px;
+    margin: 0 auto 8px;
+    display: block;
+  }
+  .hero-svg-banner .flow-line {
+    stroke-dasharray: 8 8;
+    animation: dashFlow 2.2s linear infinite;
+  }
+  .landing-hero .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(124, 92, 255, .16);
+    border: 1px solid rgba(124, 92, 255, .34);
+    color: #c8bcff;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .landing-hero h1 {
+    font-size: clamp(23px, 6vw, 30px);
+    font-weight: 800;
+    margin-bottom: 10px;
+    line-height: 1.16;
+    letter-spacing: -.02em;
+  }
+  .landing-hero h1 .grad {
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .landing-hero p {
+    color: var(--muted);
+    font-size: 13.5px;
+    max-width: 42ch;
+    margin: 0 auto 18px;
+  }
+  .landing-cta {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14.5px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: -.01em;
+  }
+  .section-title .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    flex: none;
+  }
+
+  /* Canvas Visualizer Card */
+  .canvas-wrap {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #0d1220;
+  }
+  .telemetry-canvas {
+    display: block;
+    width: 100%;
+    height: 118px;
+  }
+  .canvas-overlay-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .live-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, .12);
+    border: 1px solid rgba(34, 197, 94, .3);
+    color: #9ef0b8;
+    font-weight: 650;
+  }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .feature-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    animation: fadeUp .45s ease both;
+    transition: border-color .18s ease, transform .18s ease;
+  }
+  .feature-item:hover {
+    border-color: rgba(124, 92, 255, .42);
+    transform: translateY(-1px);
+  }
+  .feature-item:nth-child(2) { animation-delay: .05s; }
+  .feature-item:nth-child(3) { animation-delay: .1s; }
+  .feature-item:nth-child(4) { animation-delay: .15s; }
+  .feature-ico {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: rgba(124, 92, 255, .18);
+    color: #b9a7ff;
+  }
+  .feature-title { font-size: 13px; font-weight: 700; }
+  .feature-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  .faq-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .faq-item:last-child { margin-bottom: 0; }
+  .faq-q {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    padding: 13px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .faq-q .arrow {
+    display: inline-flex;
+    color: var(--muted);
+    transition: transform .22s ease, color .22s ease;
+  }
+  .faq-item.open .faq-q .arrow {
+    transform: rotate(180deg);
+    color: #b9a7ff;
+  }
+  .faq-a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .28s ease;
+    padding: 0 14px;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  .faq-item.open .faq-a {
+    max-height: 200px;
+    padding-bottom: 13px;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .stat-item {
+    text-align: center;
+    padding: 14px 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-num {
+    font-size: 21px;
+    font-weight: 800;
+    color: #b9a7ff;
+    letter-spacing: -.02em;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+  }
+  .stat-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 8px var(--ok);
+    animation: iconPulse 1.8s ease-in-out infinite;
+  }
+
+  .trust-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .trust-item {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 11px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .trust-item b { color: var(--text); font-weight: 650; }
+  .trust-item .chk {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    background: rgba(34, 197, 94, .16);
+    color: var(--ok);
+    flex: none;
+  }
+
+  /* Auth Modal */
+  .auth-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(3, 6, 14, .76);
+    backdrop-filter: blur(8px);
+  }
+  .auth-backdrop.show {
+    display: flex;
+    animation: fadeUp .22s ease;
+  }
+  .auth-box {
+    width: 100%;
+    max-width: 400px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 22px;
+    padding: 24px;
+    position: relative;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+  }
+  .auth-box h2 { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+  .auth-box p.sub { font-size: 12.5px; color: var(--muted); margin-bottom: 16px; }
+  .auth-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .auth-tab {
+    flex: 1;
+    min-height: 36px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  .auth-tab.active {
+    background: rgba(124, 92, 255, .24);
+    color: var(--text);
+  }
+  .auth-field { margin-bottom: 11px; }
+  .auth-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 5px;
+    color: var(--muted);
+  }
+  .input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color .16s ease, background .16s ease;
+  }
+  .input:focus {
+    border-color: var(--primary);
+    background: var(--surface-3);
+  }
+  .input::placeholder { color: var(--muted); opacity: .75; }
+  .auth-msg {
+    margin-top: 10px;
+    font-size: 12.5px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    display: none;
+  }
+  .auth-msg.show { display: block; }
+  .auth-msg.bad {
+    background: rgba(239, 68, 68, .15);
+    border: 1px solid rgba(239, 68, 68, .4);
+    color: #ffb8b8;
+  }
+  .auth-msg.ok {
+    background: rgba(34, 197, 94, .15);
+    border: 1px solid rgba(34, 197, 94, .4);
+    color: #b7f2c9;
+  }
+  .auth-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .15s ease, border-color .15s ease;
+  }
+  .auth-close:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  /* Dashboard & User Bar */
+  #dashboard { display: none; }
+
+  .user-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .24);
+  }
+  .user-info {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+  .user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff;
+    font-weight: 800;
+    font-size: 15px;
+    flex: none;
+  }
+  .user-name {
+    font-size: 13.5px;
+    font-weight: 750;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .user-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+  .user-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+  }
+  .logout-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 11px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .logout-btn:hover {
+    color: var(--text);
+    border-color: var(--primary);
+    background: var(--surface-3);
+  }
+
+  .dash-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .dash-kpi {
+    padding: 10px 8px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .dash-kpi-val {
+    font-size: 16px;
+    font-weight: 800;
+    color: #c8bcff;
+    font-variant-numeric: tabular-nums;
+  }
+  .dash-kpi-lbl {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .tool-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    cursor: pointer;
+    transition: transform .15s ease, border-color .15s ease, background .15s ease;
+    position: relative;
+    text-align: left;
+  }
+  .tool-card:active { transform: scale(.98); }
+  .tool-card:hover {
+    border-color: rgba(124, 92, 255, .55);
+    background: var(--surface-3);
+  }
+  .tool-card.active-tool {
+    border-color: var(--primary);
+    background: rgba(124, 92, 255, .14);
+    box-shadow: inset 0 0 0 1px rgba(124, 92, 255, .25);
+  }
+  .tool-ico {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    background: rgba(124, 92, 255, .18);
+    color: #b9a7ff;
+    margin-bottom: 10px;
+  }
+  .tool-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .tool-desc {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .tool-card .tag-new {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 750;
+    letter-spacing: .03em;
+  }
+
+  .quota-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+    flex: none;
+  }
+  .quota-pill strong { color: #b9a7ff; }
+
+  .field-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 650;
+    margin: 14px 0 7px;
+  }
+  .field-label span.left {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text);
+  }
+  .mini-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 32px;
+    padding: 4px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 550;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .mini-btn:hover {
+    background: var(--surface-3);
+    border-color: var(--border-strong);
+  }
+  .mini-btn:active { transform: scale(.96); }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .preset-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 32px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 550;
+    cursor: pointer;
+    transition: color .15s ease, background .15s ease, border-color .15s ease;
+  }
+  .preset-chip:hover {
+    color: var(--text);
+    background: var(--surface-3);
+    border-color: var(--border-strong);
+  }
+
+  .emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 7px;
+    margin-top: 4px;
+  }
+  .emoji-btn {
+    min-height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 19px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: transform .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .emoji-btn:hover { border-color: var(--border-strong); }
+  .emoji-btn:active { transform: scale(.92); }
+  .emoji-btn.active {
+    background: rgba(124, 92, 255, .24);
+    border-color: var(--primary);
+    animation: iconPop .22s ease;
+  }
+
+  .selected-bar {
+    margin-top: 10px;
+    min-height: 38px;
+    padding: 6px 11px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px dashed var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .selected-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: rgba(124, 92, 255, .25);
+    font-size: 15px;
+    animation: iconPop .18s ease;
+  }
+  .clear-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 550;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 7px;
+  }
+  .clear-link:hover {
+    color: var(--text);
+    background: var(--surface-3);
+  }
+
+  .submit-btn {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 16px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 750;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: transform .15s ease, opacity .15s ease, box-shadow .15s ease;
+    box-shadow: 0 6px 20px rgba(124, 92, 255, .3);
+  }
+  .submit-btn:hover:not(:disabled) { box-shadow: 0 8px 24px rgba(124, 92, 255, .42); }
+  .submit-btn:active:not(:disabled) { transform: scale(.98); }
+  .submit-btn:disabled { opacity: .55; cursor: not-allowed; }
+
+  .spinner {
+    width: 17px;
+    height: 17px;
+    border: 2.5px solid rgba(255, 255, 255, .35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .75s linear infinite;
+  }
+
+  .result {
+    display: none;
+    margin-top: 14px;
+    padding: 13px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 13px;
+  }
+  .result.ok {
+    display: block;
+    border-color: rgba(34, 197, 94, .42);
+    background: rgba(34, 197, 94, .09);
+  }
+  .result.bad {
+    display: block;
+    border-color: rgba(239, 68, 68, .42);
+    background: rgba(239, 68, 68, .09);
+  }
+  .result-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .result pre {
+    margin-top: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, .32);
+    font-size: 11px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--muted);
+    max-height: 280px;
+    overflow: auto;
+  }
+  .result .json-key { color: #b9a7ff; }
+  .result .json-str { color: #b7f2c9; }
+  .result .json-num { color: #ffd699; }
+
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .sec-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  .history-list { display: flex; flex-direction: column; gap: 8px; }
+  .history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .history-item:hover {
+    border-color: rgba(124, 92, 255, .45);
+    background: var(--surface-3);
+  }
+  .history-meta { min-width: 0; flex: 1; }
+  .history-url {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 600;
+  }
+  .history-sub {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 2px;
+  }
+  .history-use {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    color: #b9a7ff;
+    font-weight: 650;
+    flex: none;
+  }
+  .empty-state {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    padding: 14px 8px;
+  }
+
+  .mail-item {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .mail-item:last-child { margin-bottom: 0; }
+  .mail-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: rgba(124, 92, 255, .18);
+    color: #b9a7ff;
+  }
+  .mail-body { flex: 1; min-width: 0; }
+  .mail-from {
+    font-size: 11px;
+    color: #b9a7ff;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .mail-text { color: var(--text); word-break: break-word; }
+  .mail-time { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+
+  /* Bottom Navigation Bar (Dashboard User) */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 900;
+    display: none;
+    justify-content: center;
+    padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(11, 14, 23, .88);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+  }
+  .bottom-nav.show { display: flex; }
+  .bottom-nav-inner {
+    width: 100%;
+    max-width: 540px;
+    height: calc(var(--nav-h) - 12px);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 4px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
+  }
+  .bnav-btn {
+    position: relative;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: color .15s ease, background .15s ease;
+  }
+  .bnav-btn:hover { color: var(--text); }
+  .bnav-btn.active {
+    color: #fff;
+    background: rgba(124, 92, 255, .24);
+  }
+  .bnav-btn.active .ico { color: #c8bcff; }
+  .bnav-dot {
+    position: absolute;
+    top: 5px;
+    right: calc(50% - 14px);
+    min-width: 15px;
+    height: 15px;
+    line-height: 15px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--bad);
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 750;
+    text-align: center;
+  }
+
+  /* Admin */
+  #admin { display: none; }
+  .admin-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .admin-tab {
+    flex: none;
+    min-height: 36px;
+    padding: 6px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .admin-tab.active {
+    background: rgba(124, 92, 255, .24);
+    border-color: var(--primary);
+    color: var(--text);
+  }
+  .admin-section { display: none; }
+  .admin-section.show { display: block; animation: fadeUp .22s ease; }
+
+  .admin-user-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    margin-bottom: 7px;
+    font-size: 12.5px;
+  }
+  .admin-user-row .uname {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+  }
+  .ban-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(239, 68, 68, .18);
+    border: 1px solid rgba(239, 68, 68, .4);
+    color: #ffb8b8;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .admin-user-row .umeta {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .admin-user-actions { display: flex; gap: 5px; flex: none; }
+  .admin-mini {
+    min-height: 30px;
+    padding: 3px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .admin-mini.ban { color: #ffb8b8; border-color: rgba(239, 68, 68, .4); }
+  .admin-mini.unban { color: #b7f2c9; border-color: rgba(34, 197, 94, .4); }
+  .admin-mini.limit { color: #ffd699; border-color: rgba(245, 158, 11, .4); }
+
+  .admin-stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+  .admin-stat {
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .admin-stat .num { font-size: 22px; font-weight: 800; color: #b9a7ff; font-variant-numeric: tabular-nums; }
+  .admin-stat .lbl { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  .mailbox-badge {
+    display: inline-block;
+    min-width: 18px;
+    height: 18px;
+    line-height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--bad);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-align: center;
+    margin-left: 4px;
+  }
+
+  .foot {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--muted);
+    padding: 2px 6px;
+  }
+
+  /* Status Modal */
+  .rc-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(3, 6, 14, .76);
+    backdrop-filter: blur(7px);
+  }
+  .rc-modal.show {
+    display: flex;
+    animation: rcFade .2s ease;
+  }
+  .rc-box {
+    width: 100%;
+    max-width: 390px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 22px;
+    padding: 32px 24px 26px;
+    text-align: center;
+    color: var(--text);
+    animation: rcPop .25s ease;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+  }
+  .rc-icon {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 20px;
+  }
+  .rc-icon circle { fill: none; stroke-width: 5; }
+  .rc-icon path {
+    fill: none;
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .rc-success circle { stroke: rgba(34, 197, 94, .22); }
+  .rc-success path { stroke: var(--ok); }
+  .rc-failed circle { stroke: rgba(239, 68, 68, .22); }
+  .rc-failed path { stroke: var(--bad); }
+  .rc-title { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+  .rc-message {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.55;
+    margin-bottom: 22px;
+  }
+  .rc-ok {
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff;
+    font-size: 14px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: transform .15s ease;
+  }
+  .rc-ok:active { transform: scale(.98); }
+
+  @keyframes rcFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes rcPop { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .anim-float, .anim-pulse, .emoji-btn.active, .tag, .spinner,
+    .rc-modal.show, .rc-box, .feature-item, .stat-dot, .hero-svg-banner .flow-line { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= LANDING ================= -->
+  <div id="landing">
+    <section class="card landing-hero">
+      <svg class="hero-svg-banner" viewBox="0 0 460 76" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="rcHeroGrad" x1="20" y1="10" x2="440" y2="66" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#7c5cff"/>
+            <stop offset="55%" stop-color="#c060d6"/>
+            <stop offset="100%" stop-color="#ff4fa3"/>
+          </linearGradient>
+          <linearGradient id="rcCyanGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#7c5cff"/>
+          </linearGradient>
+        </defs>
+        <rect x="6" y="8" width="448" height="60" rx="16" fill="rgba(24,32,52,0.72)" stroke="rgba(255,255,255,0.08)"/>
+        <path class="flow-line" d="M74 38 H188 M272 38 H386" stroke="url(#rcHeroGrad)" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="52" cy="38" r="18" fill="rgba(124,92,255,0.18)" stroke="url(#rcCyanGrad)" stroke-width="1.6"/>
+        <path d="M46 38l4 4 8-8" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="196" y="18" width="68" height="40" rx="12" fill="url(#rcHeroGrad)"/>
+        <path d="M230 25c2.2 2.5 4.8 4.8 4.8 8.2a4.8 4.8 0 1 1-9.6 0c0-1.9 1-3.6 2.4-5.2-.1 1.4.6 2.5 1.8 2.5.9 0 1.4-1.1.6-5.7z" stroke="#fff" stroke-width="1.8" fill="none"/>
+        <circle cx="408" cy="38" r="18" fill="rgba(255,79,163,0.18)" stroke="url(#rcHeroGrad)" stroke-width="1.6"/>
+        <path d="M402 38h12M409 32l6 6-6 6" stroke="#ff8cc2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+
+      <div class="badge">
+        <span class="anim-pulse">
+          <svg class="ico ico-sm" viewBox="0 0 24 24">
+            <defs>
+              <linearGradient id="badgeFlame" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#a78bfa"/>
+                <stop offset="100%" stop-color="#ff4fa3"/>
+              </linearGradient>
+            </defs>
+            <path stroke="url(#badgeFlame)" d="M12 2c2.8 3.2 6 6.2 6 10.5a6 6 0 1 1-12 0c0-2.4 1.3-4.5 3-6.5-.2 1.8.8 3.2 2.2 3.2 1.2 0 1.8-1.4.8-7.2z"/>
+          </svg>
+        </span>
+        Renclouds Tools • v4.0
+      </div>
+      <h1>Auto React Channel <span class="grad">WhatsApp</span> Tanpa Ribet</h1>
+      <p>Kirim reaction ke channel WhatsApp favoritmu hanya dalam hitungan detik. Gratis, cepat, dan aman.</p>
+      <div class="landing-cta">
+        <button class="btn" id="openLogin"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg> Masuk</button>
+        <button class="btn btn-ghost" id="openRegister"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg> Daftar</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="stats" id="statsBox">
+        <div class="stat-item">
+          <div class="stat-num"><span data-count="10000" data-suffix="+">0</span></div>
+          <div class="stat-label"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg> React Terkirim</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num"><span data-count="99.9" data-suffix="%">0</span></div>
+          <div class="stat-label"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> Uptime</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num"><span data-count="24" data-suffix="/7">0</span></div>
+          <div class="stat-label"><span class="stat-dot"></span> Online</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div class="canvas-wrap">
+          <canvas id="landingCanvas" class="telemetry-canvas" height="118"></canvas>
+        </div>
+        <div class="canvas-overlay-row">
+          <span class="live-chip"><span class="stat-dot"></span> Node Relay Aktif • Latensi Rendah</span>
+          <span id="canvasRateLabel">Throughput: ~140 req/m</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title"><span class="dot"></span> Kenapa Pilih Kami?</div>
+      <div class="feature-grid">
+        <div class="feature-item">
+          <div class="feature-ico"><svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+          <div class="feature-title">Super Cepat</div>
+          <div class="feature-desc">React terkirim dalam &lt; 5 detik. Server online 24/7.</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-ico"><svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+          <div class="feature-title">Aman &amp; Privasi</div>
+          <div class="feature-desc">Tidak menyimpan data channel atau nomor kamu.</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-ico"><svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></div>
+          <div class="feature-title">Emoji Custom</div>
+          <div class="feature-desc">Pilih hingga 5 emoji favoritmu untuk tiap react.</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-ico"><svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg></div>
+          <div class="feature-title">Multi Tools</div>
+          <div class="feature-desc">React WA, TikTok Downloader, Web to Prompt.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title"><span class="dot"></span> Apakah Renclouds Tools Aman?</div>
+      <div class="trust-list">
+        <div class="trust-item"><span class="chk"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>HTTPS / SSL Aktif</b> — semua data terenkripsi.</div></div>
+        <div class="trust-item"><span class="chk"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>Tidak Menyimpan Data</b> — link channel tidak disimpan.</div></div>
+        <div class="trust-item"><span class="chk"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>Rate Limit</b> — cegah penyalahgunaan &amp; jaga stabilitas.</div></div>
+        <div class="trust-item"><span class="chk"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>Admin Aktif</b> — bisa atur limit &amp; kirim broadcast.</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title"><span class="dot"></span> Pertanyaan Umum (FAQ)</div>
+      <div class="faq-item">
+        <button type="button" class="faq-q">Apakah layanan ini gratis? <span class="arrow"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button>
+        <div class="faq-a">Ya, 100% gratis. Cukup daftar akun dan langsung bisa pakai semua tools.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q">Berapa limit react per hari? <span class="arrow"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button>
+        <div class="faq-a">Default 2 react/hari per IP. Admin bisa atur per-user. Reset 00:00 WIB.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q">Tools apa saja yang tersedia? <span class="arrow"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button>
+        <div class="faq-a">RCH React (WA), TikTok Downloader, Web to Prompt, Cek Kuota, Riwayat Lokal, Mailbox.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q">Kenapa react saya gagal? <span class="arrow"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button>
+        <div class="faq-a">Biasanya karena link tidak valid, kuota habis, atau akun dibanned admin.</div>
+      </div>
+    </section>
+
+    <footer class="foot">Renclouds Tools v4.0 • Limit 2 react / hari • Reset 00:00 WIB</footer>
+  </div>
+
+  <!-- ================= DASHBOARD ================= -->
+  <div id="dashboard">
+    <div class="user-bar">
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <div>
+          <div class="user-name" id="userName">User</div>
+          <div class="user-role">
+            <svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span id="userRole">Free Member</span>
+          </div>
+        </div>
+      </div>
+      <div class="user-actions">
+        <button type="button" class="logout-btn" id="logoutBtn" title="Keluar dari akun">
+          <svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Keluar
+        </button>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="top">
+        <div class="brand">
+          <div class="logo-box anim-float" aria-hidden="true">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M12 2c2.8 3.2 6 6.2 6 10.5a6 6 0 1 1-12 0c0-2.4 1.3-4.5 3-6.5-.2 1.8.8 3.2 2.2 3.2 1.2 0 1.8-1.4.8-7.2z"/></svg>
+          </div>
+          <div>
+            <div class="brand-title">Renclouds Tools</div>
+            <div class="brand-sub">Dashboard rapi &amp; terjaga • Pilih tool di bawah</div>
+          </div>
+        </div>
+        <div class="quota-pill" title="Sisa kuota harian (reset 00:00 WIB)">
+          <span class="anim-pulse" aria-hidden="true"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+          <span id="quotaText">Kuota: <strong>2/2</strong></span>
+        </div>
+      </div>
+
+      <div class="dash-kpi-row">
+        <div class="dash-kpi">
+          <div class="dash-kpi-val" id="kpiRemaining">2</div>
+          <div class="dash-kpi-lbl">Sisa Kuota</div>
+        </div>
+        <div class="dash-kpi">
+          <div class="dash-kpi-val" id="kpiUsed">0</div>
+          <div class="dash-kpi-lbl">Terpakai</div>
+        </div>
+        <div class="dash-kpi">
+          <div class="dash-kpi-val" id="kpiHistoryCount">0</div>
+          <div class="dash-kpi-lbl">Riwayat Lokal</div>
+        </div>
+      </div>
+
+      <div style="margin-top:10px;">
+        <div class="canvas-wrap">
+          <canvas id="dashCanvas" class="telemetry-canvas" style="height:74px;" height="74"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title"><span class="dot"></span> Tools Tersedia</div>
+      <div class="tools-grid">
+        <div class="tool-card active-tool" data-tool="react">
+          <div class="tool-ico"><svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M12 2c2.8 3.2 6 6.2 6 10.5a6 6 0 1 1-12 0c0-2.4 1.3-4.5 3-6.5-.2 1.8.8 3.2 2.2 3.2 1.2 0 1.8-1.4.8-7.2z"/></svg></div>
+          <div class="tool-title">RCH React</div>
+          <div class="tool-desc">Kirim reaction ke channel WhatsApp (max 5 emoji).</div>
+        </div>
+        <div class="tool-card" data-tool="tiktok">
+          <span class="tag-new">NEW</span>
+          <div class="tool-ico"><svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg></div>
+          <div class="tool-title">TikTok Download</div>
+          <div class="tool-desc">Download video TikTok tanpa watermark.</div>
+        </div>
+        <div class="tool-card" data-tool="webtoprompt">
+          <span class="tag-new">NEW</span>
+          <div class="tool-ico"><svg class="ico ico-lg" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/><line x1="14" y1="4" x2="10" y2="20"/></svg></div>
+          <div class="tool-title">Web to Prompt</div>
+          <div class="tool-desc">Ubah URL website jadi prompt AI.</div>
+        </div>
+        <div class="tool-card" data-tool="quota">
+          <div class="tool-ico"><svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+          <div class="tool-title">Cek Kuota</div>
+          <div class="tool-desc">Lihat sisa kuota react kamu hari ini.</div>
+        </div>
+        <div class="tool-card" data-tool="history">
+          <div class="tool-ico"><svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <div class="tool-title">Riwayat Lokal</div>
+          <div class="tool-desc">Lihat &amp; pakai ulang riwayat.</div>
+        </div>
+        <div class="tool-card" data-tool="mailbox">
+          <div class="tool-ico"><svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+          <div class="tool-title">Mailbox <span class="mailbox-badge" id="mailBadge" style="display:none;">0</span></div>
+          <div class="tool-desc">Pesan &amp; info dari admin.</div>
+        </div>
+        <div class="tool-card" data-tool="about">
+          <div class="tool-ico"><svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></div>
+          <div class="tool-title">Tentang</div>
+          <div class="tool-desc">Info layanan, kontak &amp; kebijakan.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="tool-react">
+      <div class="section-title"><span class="dot"></span> RCH React</div>
+      <div class="field-label">
+        <span class="left"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Link Channel WhatsApp</span>
+        <button type="button" class="mini-btn" id="pasteBtn"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> Tempel</button>
+      </div>
+      <input id="link" class="input" type="url" inputmode="url" autocomplete="off" placeholder="https://whatsapp.com/channel/xxxxx/185">
+
+      <div class="field-label">
+        <span class="left"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg> Pilih Emoji (<span id="countLabel">0</span>/5)</span>
+      </div>
+      <div class="presets">
+        <button type="button" class="preset-chip" data-preset="🔥,⚡,💯,🗿,✨"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M12 2c2.8 3.2 6 6.2 6 10.5a6 6 0 1 1-12 0c0-2.4 1.3-4.5 3-6.5-.2 1.8.8 3.2 2.2 3.2 1.2 0 1.8-1.4.8-7.2z"/></svg> Hype Pack</button>
+        <button type="button" class="preset-chip" data-preset="😂,😹,🗿,😎,🥳"><svg class="ico ico-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg> Fun Pack</button>
+        <button type="button" class="preset-chip" data-preset="❤️,🥰,✨,👍,🔥"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg> Love Pack</button>
+      </div>
+      <div class="emoji-grid" id="emojiGrid" style="margin-top:10px;"></div>
+      <div class="selected-bar">
+        <div class="selected-list" id="selected"></div>
+        <button type="button" class="clear-link" id="clearBtn"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Reset</button>
+      </div>
+      <button class="submit-btn" id="sendBtn" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/></svg>
+        Kirim React
+      </button>
+      <div class="result" id="result" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card" id="tool-tiktok" style="display:none;">
+      <div class="section-title"><span class="dot"></span> TikTok Downloader</div>
+      <div class="field-label">
+        <span class="left"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg> Link Video TikTok</span>
+        <button type="button" class="mini-btn" id="ttPaste"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> Tempel</button>
+      </div>
+      <input id="ttLink" class="input" type="url" inputmode="url" autocomplete="off" placeholder="https://www.tiktok.com/@user/video/123...">
+      <button class="submit-btn" id="ttBtn" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 3v14"/><path d="m7 12 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Download TikTok
+      </button>
+      <div class="result" id="ttResult" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card" id="tool-webtoprompt" style="display:none;">
+      <div class="section-title"><span class="dot"></span> Web to Prompt</div>
+      <div class="field-label">
+        <span class="left"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/><line x1="14" y1="4" x2="10" y2="20"/></svg> URL Website</span>
+        <button type="button" class="mini-btn" id="wtPaste"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> Tempel</button>
+      </div>
+      <input id="wtLink" class="input" type="url" inputmode="url" autocomplete="off" placeholder="https://contoh.com">
+      <button class="submit-btn" id="wtBtn" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>
+        Generate Prompt
+      </button>
+      <div class="result" id="wtResult" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card" id="tool-quota" style="display:none;">
+      <div class="section-title"><span class="dot"></span> Cek Kuota</div>
+      <div class="result ok" style="display:block;">
+        <div class="result-head"><svg class="ico ico-sm" style="color:var(--ok)" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Kuota Harian Kamu</div>
+        <div id="quotaDetail" style="font-size:13px;color:var(--muted);margin-top:6px;">Memuat...</div>
+      </div>
+      <button type="button" class="btn btn-ghost" id="refreshQuota" style="width:100%;margin-top:12px;">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        Refresh Kuota
+      </button>
+    </section>
+
+    <section class="card" id="tool-history" style="display:none;">
+      <div class="sec-head">
+        <div class="sec-title"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Riwayat Lokal</div>
+        <button type="button" class="mini-btn" id="clearHistoryBtn"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg> Hapus</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+
+    <section class="card" id="tool-mailbox" style="display:none;">
+      <div class="sec-head">
+        <div class="sec-title"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> Mailbox</div>
+        <button type="button" class="mini-btn" id="refreshMail"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Refresh</button>
+      </div>
+      <div id="mailList"></div>
+    </section>
+
+    <section class="card" id="tool-about" style="display:none;">
+      <div class="section-title"><span class="dot"></span> Tentang Renclouds Tools</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7;">
+        Renclouds Tools adalah layanan gratis untuk mengirim reaction ke channel WhatsApp,
+        download video TikTok, dan mengubah website jadi prompt AI.
+        Dibuat dengan cinta oleh <b style="color:var(--text);">Ren Clouds</b>.
+      </p>
+      <div class="trust-list" style="margin-top:12px;">
+        <div class="trust-item"><span class="chk"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div>Versi: <b>4.0</b></div></div>
+        <div class="trust-item"><span class="chk"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div>Limit: <b>2 react/hari</b> (reset 00:00 WIB)</div></div>
+        <div class="trust-item"><span class="chk"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div>Creator: <b>Ren Clouds</b></div></div>
+      </div>
+    </section>
+
+    <footer class="foot">Renclouds Tools v4.0 • Limit 2 react / hari • Reset 00:00 WIB</footer>
+  </div>
+
+  <!-- ================= ADMIN ================= -->
+  <div id="admin">
+    <div class="user-bar" style="background:linear-gradient(135deg,#18132e,#251836);border-color:rgba(245,158,11,.36);">
+      <div class="user-info">
+        <div class="user-avatar" style="background:linear-gradient(135deg,#f59e0b,#ef4444);">A</div>
+        <div>
+          <div class="user-name">Admin Panel</div>
+          <div class="user-role" style="color:#ffd699;">
+            <svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4L22 12l-7.6 2.6L12 22l-2.4-7.4L2 12l7.6-2.6z"/></svg>
+            Renclouds Tools v4.0
+          </div>
+        </div>
+      </div>
+      <div class="user-actions">
+        <button type="button" class="logout-btn" id="adminLogout">
+          <svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Keluar
+        </button>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab active" data-atab="stats"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg> Statistik</button>
+        <button type="button" class="admin-tab" data-atab="users"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> Users</button>
+        <button type="button" class="admin-tab" data-atab="broadcast"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg> Broadcast</button>
+        <button type="button" class="admin-tab" data-atab="mail"><svg class="ico ico-xs" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> Kirim Mail</button>
+      </div>
+
+      <div class="admin-section show" id="atab-stats">
+        <div class="section-title"><span class="dot"></span> Statistik Server</div>
+        <div class="admin-stat-grid">
+          <div class="admin-stat"><div class="num" id="asTotalUsers">0</div><div class="lbl">Total User</div></div>
+          <div class="admin-stat"><div class="num" id="asTotalReact">0</div><div class="lbl">Total React</div></div>
+          <div class="admin-stat"><div class="num" id="asTotalTiktok">0</div><div class="lbl">TikTok DL</div></div>
+          <div class="admin-stat"><div class="num" id="asTotalWebto">0</div><div class="lbl">Web to Prompt</div></div>
+          <div class="admin-stat"><div class="num" id="asBanned">0</div><div class="lbl">Banned</div></div>
+          <div class="admin-stat"><div class="num" id="asBcast">0</div><div class="lbl">Broadcast</div></div>
+        </div>
+        <div class="result ok" style="display:block;margin-top:6px;">
+          <div class="result-head"><svg class="ico ico-sm" style="color:var(--ok)" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Info Server</div>
+          <div id="asServerTime" style="font-size:12.5px;color:var(--muted);margin-top:6px;">-</div>
+        </div>
+        <button type="button" class="btn btn-ghost" id="asRefresh" style="width:100%;margin-top:12px;">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          Refresh Stats
+        </button>
+      </div>
+
+      <div class="admin-section" id="atab-users">
+        <div class="sec-head">
+          <div class="sec-title"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> Kelola User</div>
+          <button type="button" class="mini-btn" id="usersRefresh"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Refresh</button>
+        </div>
+        <div id="usersList"><div class="empty-state">Memuat...</div></div>
+      </div>
+
+      <div class="admin-section" id="atab-broadcast">
+        <div class="section-title"><span class="dot"></span> Broadcast ke Semua User</div>
+        <textarea id="bcastMsg" class="input" rows="4" placeholder="Tulis pesan broadcast..." style="min-height:100px;resize:vertical;font-family:inherit;"></textarea>
+        <button type="button" class="btn" id="bcastSend" style="width:100%;margin-top:10px;">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg> Kirim Broadcast
+        </button>
+        <div id="bcastResult" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="admin-section" id="atab-mail">
+        <div class="section-title"><span class="dot"></span> Kirim Pesan ke User</div>
+        <div class="auth-field">
+          <label>Username Tujuan</label>
+          <input class="input" id="mailUser" type="text" placeholder="username">
+        </div>
+        <div class="auth-field">
+          <label>Pesan</label>
+          <textarea id="mailMsg" class="input" rows="3" placeholder="Tulis pesan..." style="min-height:90px;resize:vertical;font-family:inherit;"></textarea>
+        </div>
+        <button type="button" class="btn" id="mailSend" style="width:100%;">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> Kirim Mail
+        </button>
+        <div id="mailResult" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <footer class="foot">Admin Panel • Renclouds Tools v4.0</footer>
+  </div>
+</div>
+
+<!-- BOTTOM NAVIGATION BAR (DASHBOARD USER) -->
+<nav class="bottom-nav" id="bottomNav" aria-label="Navigasi Tools">
+  <div class="bottom-nav-inner">
+    <button type="button" class="bnav-btn active" data-bnav="react">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 2c2.8 3.2 6 6.2 6 10.5a6 6 0 1 1-12 0c0-2.4 1.3-4.5 3-6.5-.2 1.8.8 3.2 2.2 3.2 1.2 0 1.8-1.4.8-7.2z"/></svg>
+      <span>React</span>
+    </button>
+    <button type="button" class="bnav-btn" data-bnav="tiktok">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+      <span>TikTok</span>
+    </button>
+    <button type="button" class="bnav-btn" data-bnav="webtoprompt">
+      <svg class="ico" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>
+      <span>Prompt</span>
+    </button>
+    <button type="button" class="bnav-btn" data-bnav="history">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span>Riwayat</span>
+    </button>
+    <button type="button" class="bnav-btn" data-bnav="mailbox">
+      <span class="bnav-dot" id="bnavMailBadge" style="display:none;">0</span>
+      <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+      <span>Mailbox</span>
+    </button>
+  </div>
+</nav>
+
+<!-- AUTH MODAL -->
+<div class="auth-backdrop" id="authModal">
+  <div class="auth-box">
+    <button type="button" class="auth-close" id="authClose" aria-label="Tutup">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <h2 id="authTitle">Masuk</h2>
+    <p class="sub" id="authSub">Selamat datang kembali di Renclouds Tools!</p>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" data-mode="login">Masuk</button>
+      <button type="button" class="auth-tab" data-mode="register">Daftar</button>
+    </div>
+    <div id="registerOnly" style="display:none;">
+      <div class="auth-field">
+        <label>Username</label>
+        <input class="input" id="regUser" type="text" placeholder="username" autocomplete="username">
+      </div>
+    </div>
+    <div class="auth-field" id="loginUserField">
+      <label>Username</label>
+      <input class="input" id="loginUser" type="text" placeholder="username" autocomplete="username">
+    </div>
+    <div class="auth-field">
+      <label>Password</label>
+      <input class="input" id="authPass" type="password" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button type="button" class="btn" id="authSubmit" style="width:100%;margin-top:6px;">Masuk</button>
+    <div class="auth-msg" id="authMsg"></div>
+  </div>
+</div>
+
+<!-- MODAL SUKSES/GAGAL -->
+<div class="rc-modal" id="rcModal">
+  <div class="rc-box" role="alertdialog" aria-modal="true" aria-labelledby="rcTitle">
+    <svg id="rcIcon" class="rc-icon rc-success" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="43"/>
+      <path id="rcPath" d="M26 51 L42 67 L75 33"/>
+    </svg>
+    <div class="rc-title" id="rcTitle">Berhasil!</div>
+    <div class="rc-message" id="rcMessage">Berhasil Rendzz</div>
+    <button type="button" class="rc-ok" onclick="closeRCModal()">OK</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const EMOJIS = ["🔥","❤️","😂","😹","🗿","👍","⚡","✨","💯","😎","🥰","🥳"];
+const MAX = 5;
+const HISTORY_KEY = "renclouds_rch_history_v1";
+const AUTH_KEY = "renclouds_auth_v1";
+const USERS_KEY = "renclouds_users_v1";
+const ADMIN_KEY = "renclouds_admin_v1";
+
+const ICON_AUDIO = `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
+const ICON_COPY = `<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+const ICON_CHECK = `<svg class="ico ico-sm" style="color:var(--ok)" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>`;
+const ICON_BAN = `<span class="ban-pill"><svg class="ico ico-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m4.9 4.9 14.2 14.2"/></svg> BANNED</span>`;
+
+let picked = [];
+let currentUser = null;
+let isAdminMode = false;
+let canvasPulseBoost = 0;
+
+function setBottomNavVisible(visible) {
+  const nav = $("bottomNav");
+  if (!nav) return;
+  nav.classList.toggle("show", Boolean(visible));
+  document.body.classList.toggle("has-bottom-nav", Boolean(visible));
+}
+
+function syncBottomNavActive(toolName) {
+  document.querySelectorAll(".bnav-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.bnav === toolName);
+  });
+  document.querySelectorAll(".tool-card").forEach(card => {
+    card.classList.toggle("active-tool", card.dataset.tool === toolName);
+  });
+}
+
+function showRCStatus(type, username = "User") {
+  const modal = $("rcModal"), icon = $("rcIcon"), path = $("rcPath"),
+        title = $("rcTitle"), message = $("rcMessage");
+  if (type === "success") {
+    icon.className = "rc-icon rc-success";
+    path.setAttribute("d", "M26 51 L42 67 L75 33");
+    title.textContent = "Berhasil!";
+    message.textContent = "Berhasil " + username;
+  } else {
+    icon.className = "rc-icon rc-failed";
+    path.setAttribute("d", "M34 34 L66 66 M66 34 L34 66");
+    title.textContent = "Gagal!";
+    message.textContent = "Aduh maaf " + username + " Gagal nih";
+  }
+  modal.classList.add("show");
+}
+function closeRCModal() { $("rcModal").classList.remove("show"); }
+$("rcModal").addEventListener("click", e => { if (e.target.id === "rcModal") closeRCModal(); });
+
+function animateNumber(el, target, suffix = "", duration = 1400) {
+  if (!el) return;
+  const numTarget = Number(target);
+  if (Number.isNaN(numTarget)) {
+    el.textContent = String(target) + suffix;
+    return;
+  }
+  const isFloat = numTarget % 1 !== 0;
+  const start = performance.now();
+  function tick(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const val = numTarget * eased;
+    if (isFloat) el.textContent = val.toFixed(1) + suffix;
+    else if (numTarget >= 1000) el.textContent = Math.floor(val).toLocaleString("id-ID") + suffix;
+    else el.textContent = Math.floor(val) + suffix;
+    if (t < 1) requestAnimationFrame(tick);
+    else if (isFloat) el.textContent = numTarget.toFixed(1) + suffix;
+    else el.textContent = (numTarget >= 1000 ? numTarget.toLocaleString("id-ID") : numTarget) + suffix;
+  }
+  requestAnimationFrame(tick);
+}
+
+function animateCounters() {
+  document.querySelectorAll("[data-count]").forEach(el => {
+    animateNumber(el, parseFloat(el.dataset.count), el.dataset.suffix || "", 1450);
+  });
+}
+
+/* ================= HTML5 CANVAS LIVE VISUALIZER ================= */
+(function initCanvases() {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const particles = Array.from({ length: 18 }, (_, i) => ({
+    x: (i * 53) % 480,
+    y: 18 + ((i * 29) % 80),
+    r: 1.4 + (i % 3) * 0.7,
+    vx: 0.35 + (i % 4) * 0.14,
+    phase: i * 0.65
+  }));
+
+  function setupCanvas(canvasId, isCompact) {
+    const canvas = $(canvasId);
+    if (!canvas) return null;
+    const ctx = canvas.getContext("2d");
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(240, Math.floor(rect.width || 480));
+      const h = Math.max(56, Math.floor(rect.height || (isCompact ? 74 : 118)));
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w, h };
+    }
+
+    let dims = resize();
+    window.addEventListener("resize", () => { dims = resize(); }, { passive: true });
+    return { canvas, ctx, getDims: () => dims };
+  }
+
+  const landingC = setupCanvas("landingCanvas", false);
+  const dashC = setupCanvas("dashCanvas", true);
+  let t0 = performance.now();
+
+  function drawFrame(now) {
+    const elapsed = (now - t0) * 0.001;
+    canvasPulseBoost = Math.max(0, canvasPulseBoost - 0.015);
+    const ampScale = 1 + canvasPulseBoost * 0.65;
+
+    if (landingC && $("landing").style.display !== "none") {
+      const { ctx, getDims } = landingC;
+      const { w, h } = getDims();
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle grid
+      ctx.strokeStyle = "rgba(255,255,255,0.035)";
+      ctx.lineWidth = 1;
+      for (let gx = 24; gx < w; gx += 36) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 22; gy < h; gy += 28) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+
+      // Floating data dots
+      for (const p of particles) {
+        if (!reduced) {
+          p.x += p.vx;
+          if (p.x > w + 10) p.x = -10;
+        }
+        const py = p.y + Math.sin(elapsed * 2 + p.phase) * 5;
+        ctx.fillStyle = "rgba(124,92,255,0.45)";
+        ctx.beginPath();
+        ctx.arc(p.x, py, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Primary wave
+      const grad1 = ctx.createLinearGradient(0, 0, w, 0);
+      grad1.addColorStop(0, "#7c5cff");
+      grad1.addColorStop(0.55, "#c060d6");
+      grad1.addColorStop(1, "#ff4fa3");
+      ctx.strokeStyle = grad1;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 6) {
+        const nx = x / w;
+        const env = Math.sin(nx * Math.PI);
+        const y = h * 0.56 + Math.sin(nx * 7.5 - elapsed * 2.6) * 14 * env * ampScale
+                       + Math.cos(nx * 13 + elapsed * 1.7) * 5 * env;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Secondary cyan wave
+      ctx.strokeStyle = "rgba(56,189,248,0.55)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 8) {
+        const nx = x / w;
+        const y = h * 0.56 + Math.cos(nx * 9.5 + elapsed * 2.1) * 9 * ampScale;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    if (dashC && $("dashboard").style.display !== "none") {
+      const { ctx, getDims } = dashC;
+      const { w, h } = getDims();
+      ctx.clearRect(0, 0, w, h);
+
+      const bars = 28;
+      const gap = w / bars;
+      const barGrad = ctx.createLinearGradient(0, h, 0, 0);
+      barGrad.addColorStop(0, "rgba(124,92,255,0.22)");
+      barGrad.addColorStop(1, "rgba(255,79,163,0.75)");
+      ctx.fillStyle = barGrad;
+
+      for (let i = 0; i < bars; i++) {
+        const wave = 0.35 + 0.65 * Math.abs(Math.sin(elapsed * 2.4 + i * 0.42)) * ampScale;
+        const bh = Math.min(h - 10, Math.max(8, (h - 14) * Math.min(1, wave)));
+        const bx = i * gap + gap * 0.22;
+        const bw = Math.max(3, gap * 0.56);
+        const by = h - bh - 4;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 3);
+        ctx.fill();
+      }
+    }
+
+    if (!reduced) requestAnimationFrame(drawFrame);
+  }
+
+  drawFrame(t0);
+  const rateEl = $("canvasRateLabel");
+  if (rateEl) {
+    setInterval(() => {
+      if ($("landing").style.display === "none") return;
+      const val = Math.floor(132 + Math.random() * 34 + canvasPulseBoost * 45);
+      rateEl.textContent = `Throughput: ~${val} req/m`;
+    }, 2400);
+  }
+})();
+
+function loadUsers() {
+  try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); }
+  catch { return {}; }
+}
+function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+
+function openAuth(mode = "login") {
+  $("authModal").classList.add("show");
+  setAuthMode(mode);
+  $("authMsg").className = "auth-msg";
+}
+function closeAuth() { $("authModal").classList.remove("show"); }
+function setAuthMode(mode) {
+  document.querySelectorAll(".auth-tab").forEach(t => t.classList.toggle("active", t.dataset.mode === mode));
+  if (mode === "register") {
+    $("authTitle").textContent = "Daftar";
+    $("authSub").textContent = "Buat akun gratis, langsung bisa pakai.";
+    $("registerOnly").style.display = "block";
+    $("loginUserField").style.display = "none";
+    $("authSubmit").textContent = "Daftar";
+  } else {
+    $("authTitle").textContent = "Masuk";
+    $("authSub").textContent = "Selamat datang kembali!";
+    $("registerOnly").style.display = "none";
+    $("loginUserField").style.display = "block";
+    $("authSubmit").textContent = "Masuk";
+  }
+  $("authSubmit").dataset.mode = mode;
+}
+document.querySelectorAll(".auth-tab").forEach(t => t.onclick = () => setAuthMode(t.dataset.mode));
+$("authClose").onclick = closeAuth;
+$("openLogin").onclick = () => openAuth("login");
+$("openRegister").onclick = () => openAuth("register");
+$("authModal").addEventListener("click", e => { if (e.target.id === "authModal") closeAuth(); });
+
+function showAuthMsg(type, text) {
+  const m = $("authMsg");
+  m.className = "auth-msg show " + (type === "ok" ? "ok" : "bad");
+  m.textContent = text;
+}
+
+$("authSubmit").onclick = async () => {
+  const mode = $("authSubmit").dataset.mode;
+  const pass = $("authPass").value;
+  let username;
+
+  if (mode === "login" && $("loginUser").value.trim() === "renn" && pass === "renn11") {
+    localStorage.setItem(ADMIN_KEY, "1");
+    closeAuth();
+    enterAdmin();
+    return;
+  }
+
+  if (mode === "register") {
+    username = $("regUser").value.trim();
+    if (!username) return showAuthMsg("bad", "Username wajib diisi.");
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) return showAuthMsg("bad", "Username 3-20 karakter, huruf/angka/_.");
+    if (pass.length < 4) return showAuthMsg("bad", "Password minimal 4 karakter.");
+    const users = loadUsers();
+    if (users[username]) return showAuthMsg("bad", "Username sudah dipakai.");
+    users[username] = { pass, joined: Date.now() };
+    saveUsers(users);
+    localStorage.setItem(AUTH_KEY, username);
+    currentUser = username;
+    let __synced = false;
+    for (let __i = 0; __i < 3 && !__synced; __i++) {
+      try {
+        const __r = await fetch("/api/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, joined: Date.now() })
+        });
+        if (__r.ok) __synced = true;
+      } catch (e) {}
+      if (!__synced) await new Promise(r => setTimeout(r, 600));
+    }
+    closeAuth();
+    enterDashboard();
+    showRCStatus("success", username);
+  } else {
+    username = $("loginUser").value.trim();
+    const users = loadUsers();
+    if (!users[username]) return showAuthMsg("bad", "Akun tidak ditemukan. Daftar dulu.");
+    if (users[username].pass !== pass) return showAuthMsg("bad", "Password salah.");
+    localStorage.setItem(AUTH_KEY, username);
+    currentUser = username;
+    try {
+      await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, joined: users[username].joined || Date.now() })
+      });
+    } catch {}
+    closeAuth();
+    enterDashboard();
+    showRCStatus("success", username);
+  }
+};
+
+function enterDashboard() {
+  $("landing").style.display = "none";
+  $("admin").style.display = "none";
+  $("dashboard").style.display = "block";
+  setBottomNavVisible(true);
+  $("userName").textContent = currentUser;
+  $("userRole").textContent = "Free Member";
+  $("userAvatar").textContent = currentUser.charAt(0).toUpperCase();
+  showTool("react");
+  fetchQuota();
+  renderHistory();
+  checkMailboxBadge();
+}
+function showLanding() {
+  $("landing").style.display = "block";
+  $("dashboard").style.display = "none";
+  $("admin").style.display = "none";
+  setBottomNavVisible(false);
+  currentUser = null;
+  isAdminMode = false;
+  animateCounters();
+}
+function enterAdmin() {
+  isAdminMode = true;
+  $("landing").style.display = "none";
+  $("dashboard").style.display = "none";
+  $("admin").style.display = "block";
+  setBottomNavVisible(false);
+  adminRefreshStats();
+  adminRefreshUsers();
+}
+$("logoutBtn").onclick = () => {
+  localStorage.removeItem(AUTH_KEY);
+  showLanding();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+$("adminLogout").onclick = () => {
+  localStorage.removeItem(ADMIN_KEY);
+  showLanding();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+function showTool(name, scrollToTool = false) {
+  ["react","tiktok","webtoprompt","quota","history","mailbox","about"].forEach(t => {
+    const el = $("tool-" + t);
+    if (el) el.style.display = (t === name) ? "block" : "none";
+  });
+  syncBottomNavActive(name);
+  if (name === "quota") refreshQuotaDetail();
+  if (name === "history") renderHistory();
+  if (name === "mailbox") loadMailbox();
+  if (scrollToTool) {
+    const target = $("tool-" + name);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+document.querySelectorAll(".tool-card").forEach(c => c.onclick = () => showTool(c.dataset.tool, true));
+document.querySelectorAll(".bnav-btn").forEach(b => b.onclick = () => showTool(b.dataset.bnav, true));
+
+const grid = $("emojiGrid"), selectedBox = $("selected"), countLabel = $("countLabel");
+const btnMap = new Map();
+EMOJIS.forEach(e => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "emoji-btn"; b.textContent = e;
+  b.setAttribute("aria-label", "Emoji " + e);
+  b.onclick = () => toggleEmoji(e);
+  grid.appendChild(b);
+  btnMap.set(e, b);
+});
+function syncButtons() {
+  btnMap.forEach((b, e) => b.classList.toggle("active", picked.includes(e)));
+  countLabel.textContent = String(picked.length);
+  selectedBox.innerHTML = picked.length
+    ? picked.map(e => `<span class="tag">${e}</span>`).join("")
+    : `<span style="color:var(--muted)">Belum ada emoji dipilih</span>`;
+}
+function toggleEmoji(e) {
+  if (picked.includes(e)) picked = picked.filter(x => x !== e);
+  else {
+    if (picked.length >= MAX) { showRCStatus("failed", "maksimal 5 emoji"); return; }
+    picked.push(e);
+  }
+  syncButtons();
+}
+document.querySelectorAll(".preset-chip").forEach(chip => {
+  chip.onclick = () => {
+    picked = chip.dataset.preset.split(",").filter(Boolean).slice(0, MAX);
+    syncButtons();
+  };
+});
+$("clearBtn").onclick = () => { picked = []; syncButtons(); };
+$("pasteBtn").onclick = async () => {
+  try {
+    const t = await navigator.clipboard.readText();
+    if (t) { $("link").value = t.trim(); $("link").focus(); }
+  } catch { showRCStatus("failed", "clipboard"); }
+};
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+function colorizeJson(jsonStr) {
+  return escapeHtml(jsonStr)
+    .replace(/"([^"]+)":/g, '<span class="json-key">"$1"</span>:')
+    .replace(/: "(.*?)"/g, ': <span class="json-str">"$1"</span>')
+    .replace(/: (\d+\.?\d*)/g, ': <span class="json-num">$1</span>');
+}
+function showResult(boxId, ok, message, rawObj = null, customHtml = null) {
+  const box = $(boxId);
+  box.className = "result " + (ok ? "ok" : "bad");
+  const icon = ok
+    ? `<svg class="ico ico-sm" style="color:var(--ok)" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>`
+    : `<svg class="ico ico-sm" style="color:var(--bad)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>`;
+  let body = customHtml || "";
+  if (rawObj) {
+    const json = JSON.stringify(rawObj, null, 2);
+    body += `<pre>${colorizeJson(json)}</pre>`;
+  }
+  box.innerHTML = `<div class="result-head">${icon}<span>${escapeHtml(message)}</span></div>${body}`;
+}
+
+$("sendBtn").onclick = async () => {
+  const link = $("link").value.trim();
+  if (!link) return showRCStatus("failed", currentUser || "User");
+  if (!picked.length) return showRCStatus("failed", currentUser || "User");
+
+  $("sendBtn").disabled = true;
+  const prev = $("sendBtn").innerHTML;
+  $("sendBtn").innerHTML = `<span class="spinner"></span> Mengirim...`;
+
+  try {
+    const res = await fetch("/api/react", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ link, emojis: picked, user: currentUser })
+    });
+    const data = await res.json();
+    if (data && data.quota) updateQuotaUI(data.quota);
+    if (data && data.status) {
+      canvasPulseBoost = 1;
+      const r = data.result || {};
+      const total = r.sukses ?? r.total ?? "OK";
+      showResult("result", true, `Berhasil mengirim react (${total}) • ${picked.join(" ")}`, data);
+      saveHistory({ link, emojis: [...picked], time: new Date().toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit" }) });
+      showRCStatus("success", currentUser || "User");
+    } else {
+      showResult("result", false, (data && data.message) || "Gagal mengirim react.", data);
+      showRCStatus("failed", currentUser || "User");
+    }
+  } catch (err) {
+    showResult("result", false, "Kesalahan jaringan: " + err.message);
+    showRCStatus("failed", currentUser || "User");
+  } finally {
+    $("sendBtn").disabled = false;
+    $("sendBtn").innerHTML = prev;
+  }
+};
+
+$("ttPaste").onclick = async () => {
+  try {
+    const t = await navigator.clipboard.readText();
+    if (t) { $("ttLink").value = t.trim(); $("ttLink").focus(); }
+  } catch { showRCStatus("failed", "clipboard"); }
+};
+$("ttBtn").onclick = async () => {
+  const link = $("ttLink").value.trim();
+  if (!link) return showRCStatus("failed", currentUser || "User");
+
+  $("ttBtn").disabled = true;
+  const prev = $("ttBtn").innerHTML;
+  $("ttBtn").innerHTML = `<span class="spinner"></span> Mengunduh...`;
+
+  try {
+    const res = await fetch("/api/tiktok", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ link, user: currentUser })
+    });
+    const data = await res.json();
+    if (data && data.status) {
+      canvasPulseBoost = 0.8;
+      const d = data.data || data.result || {};
+      const title = d.title || data.title || "Video TikTok";
+      const author = d.author?.nickname || d.author || "";
+      const downloadUrl = d.play || d.video || d.download || d.url || data.url || "";
+      let html = "";
+      if (downloadUrl) {
+        html = `<div style="margin-top:10px;">
+          <a href="${escapeHtml(downloadUrl)}" target="_blank" rel="noopener"
+             style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;
+                    background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;
+                    font-size:13px;font-weight:700;text-decoration:none;">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3v14"/><path d="m7 12 5 5 5-5"/><path d="M5 21h14"/></svg>
+            Download Video
+          </a>
+        </div>`;
+      }
+      if (d.audio || d.music) {
+        html += `<div style="margin-top:8px;">
+          <a href="${escapeHtml(d.audio || d.music)}" target="_blank" rel="noopener"
+             style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;
+                    background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+                    font-size:13px;font-weight:600;text-decoration:none;">
+            ${ICON_AUDIO} Download Audio
+          </a>
+        </div>`;
+      }
+      showResult("ttResult", true, `Berhasil: ${title}${author ? " • @" + author : ""}`, data, html);
+      showRCStatus("success", currentUser || "User");
+    } else {
+      showResult("ttResult", false, (data && data.message) || "Gagal download TikTok.", data);
+      showRCStatus("failed", currentUser || "User");
+    }
+  } catch (err) {
+    showResult("ttResult", false, "Kesalahan jaringan: " + err.message);
+    showRCStatus("failed", currentUser || "User");
+  } finally {
+    $("ttBtn").disabled = false;
+    $("ttBtn").innerHTML = prev;
+  }
+};
+
+$("wtPaste").onclick = async () => {
+  try {
+    const t = await navigator.clipboard.readText();
+    if (t) { $("wtLink").value = t.trim(); $("wtLink").focus(); }
+  } catch { showRCStatus("failed", "clipboard"); }
+};
+$("wtBtn").onclick = async () => {
+  const link = $("wtLink").value.trim();
+  if (!link) return showRCStatus("failed", currentUser || "User");
+
+  $("wtBtn").disabled = true;
+  const prev = $("wtBtn").innerHTML;
+  $("wtBtn").innerHTML = `<span class="spinner"></span> Generating...`;
+
+  try {
+    const res = await fetch("/api/webtoprompt", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ link, user: currentUser })
+    });
+    const data = await res.json();
+    if (data && data.status) {
+      canvasPulseBoost = 0.8;
+      const prompt = data.prompt || data.result?.prompt || data.data?.prompt || data.message || "";
+      let html = "";
+      if (prompt) {
+        html = `<div style="margin-top:10px;">
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">Prompt:</div>
+          <pre style="max-height:340px;overflow:auto;">${escapeHtml(typeof prompt === "string" ? prompt : JSON.stringify(prompt, null, 2))}</pre>
+          <button type="button" class="mini-btn" id="wtCopy" style="margin-top:8px;">
+            ${ICON_COPY} Copy Prompt
+          </button>
+        </div>`;
+      }
+      showResult("wtResult", true, "Berhasil generate prompt!", data, html);
+      if (prompt && $("wtCopy")) {
+        $("wtCopy").onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(typeof prompt === "string" ? prompt : JSON.stringify(prompt, null, 2));
+            $("wtCopy").innerHTML = `${ICON_CHECK} Tersalin!`;
+            setTimeout(() => { if ($("wtCopy")) $("wtCopy").innerHTML = `${ICON_COPY} Copy Prompt`; }, 1500);
+          } catch {}
+        };
+      }
+      showRCStatus("success", currentUser || "User");
+    } else {
+      showResult("wtResult", false, (data && data.message) || "Gagal generate prompt.", data);
+      showRCStatus("failed", currentUser || "User");
+    }
+  } catch (err) {
+    showResult("wtResult", false, "Kesalahan jaringan: " + err.message);
+    showRCStatus("failed", currentUser || "User");
+  } finally {
+    $("wtBtn").disabled = false;
+    $("wtBtn").innerHTML = prev;
+  }
+};
+
+const quotaText = $("quotaText");
+function updateQuotaUI(q) {
+  if (!q || typeof q.remaining !== "number" || typeof q.limit !== "number") return;
+  quotaText.innerHTML = `Kuota: <strong>${q.remaining}/${q.limit}</strong>`;
+  animateNumber($("kpiRemaining"), q.remaining, "", 600);
+  if (typeof q.used === "number") animateNumber($("kpiUsed"), q.used, "", 600);
+}
+async function fetchQuota() {
+  try {
+    const res = await fetch(`/api/quota?user=${encodeURIComponent(currentUser || "")}`, { cache: "no-store" });
+    const data = await res.json();
+    if (data && data.status) {
+      updateQuotaUI(data);
+      const d = $("quotaDetail");
+      if (d) d.innerHTML = `Sisa <b style="color:var(--text)">${data.remaining}/${data.limit}</b> react • Terpakai ${data.used} • Reset ${data.reset}`;
+    }
+  } catch {}
+}
+function refreshQuotaDetail() {
+  $("quotaDetail").textContent = "Memuat...";
+  fetchQuota();
+}
+$("refreshQuota").onclick = refreshQuotaDetail;
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch { return []; }
+}
+function saveHistory(entry) {
+  const list = loadHistory();
+  list.unshift(entry);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 8)));
+  renderHistory();
+}
+function renderHistory() {
+  const list = loadHistory();
+  animateNumber($("kpiHistoryCount"), list.length, "", 500);
+  if (!list.length) {
+    $("historyList").innerHTML = `<div class="empty-state">Belum ada riwayat pengiriman.</div>`;
+    return;
+  }
+  $("historyList").innerHTML = "";
+  list.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "history-item";
+    row.innerHTML = `
+      <div class="history-meta">
+        <div class="history-url">${escapeHtml(item.link)}</div>
+        <div class="history-sub">${escapeHtml(item.emojis.join(" "))} • ${escapeHtml(item.time)}</div>
+      </div>
+      <span class="history-use"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> Pakai</span>
+    `;
+    row.onclick = () => {
+      $("link").value = item.link;
+      picked = item.emojis.slice(0, MAX);
+      syncButtons();
+      showTool("react", true);
+    };
+    $("historyList").appendChild(row);
+  });
+}
+$("clearHistoryBtn").onclick = () => {
+  localStorage.removeItem(HISTORY_KEY);
+  renderHistory();
+};
+
+async function loadMailbox() {
+  const box = $("mailList");
+  if (!currentUser) return;
+  box.innerHTML = `<div class="empty-state">Memuat...</div>`;
+  try {
+    const res = await fetch(`/api/mailbox?user=${encodeURIComponent(currentUser)}`, { cache: "no-store" });
+    const data = await res.json();
+    const list = [];
+    (data.messages || []).forEach(m => list.push({ ...m, from: "Admin", type: "personal" }));
+    (data.broadcasts || []).forEach(m => list.push({ ...m, from: "Broadcast", type: "broadcast" }));
+    if (!list.length) {
+      box.innerHTML = `<div class="empty-state">Belum ada pesan.</div>`;
+      return;
+    }
+    box.innerHTML = "";
+    list.forEach(m => {
+      const div = document.createElement("div");
+      div.className = "mail-item";
+      div.innerHTML = `
+        <div class="mail-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+        <div class="mail-body">
+          <div class="mail-from">${escapeHtml(m.from)}</div>
+          <div class="mail-text">${escapeHtml(m.text)}</div>
+          <div class="mail-time">${escapeHtml(m.time || "")}</div>
+        </div>
+      `;
+      box.appendChild(div);
+    });
+  } catch (e) {
+    box.innerHTML = `<div class="empty-state">Gagal memuat: ${escapeHtml(e.message)}</div>`;
+  }
+}
+$("refreshMail").onclick = loadMailbox;
+
+async function checkMailboxBadge() {
+  if (!currentUser) return;
+  try {
+    const res = await fetch(`/api/mailbox?user=${encodeURIComponent(currentUser)}`, { cache: "no-store" });
+    const data = await res.json();
+    const total = (data.messages || []).length + (data.broadcasts || []).length;
+    const badge = $("mailBadge");
+    const bnavBadge = $("bnavMailBadge");
+    if (total > 0) {
+      badge.textContent = total;
+      badge.style.display = "inline-block";
+      if (bnavBadge) { bnavBadge.textContent = total; bnavBadge.style.display = "inline-block"; }
+    } else {
+      badge.style.display = "none";
+      if (bnavBadge) bnavBadge.style.display = "none";
+    }
+  } catch {}
+}
+
+function adminHeaders() {
+  return { "Content-Type": "application/json", "X-Admin-User": "renn", "X-Admin-Pass": "renn11" };
+}
+document.querySelectorAll(".admin-tab").forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll(".admin-tab").forEach(x => x.classList.toggle("active", x === t));
+    document.querySelectorAll(".admin-section").forEach(s => s.classList.toggle("show", s.id === "atab-" + t.dataset.atab));
+  };
+});
+async function adminRefreshStats() {
+  try {
+    const r = await fetch("/api/admin/stats", { headers: adminHeaders() });
+    const d = await r.json();
+    if (d.status) {
+      animateNumber($("asTotalUsers"), d.stats.totalUsers || 0, "", 700);
+      animateNumber($("asTotalReact"), d.stats.totalReact || 0, "", 700);
+      animateNumber($("asTotalTiktok"), d.stats.totalTiktok || 0, "", 700);
+      animateNumber($("asTotalWebto"), d.stats.totalWebto || 0, "", 700);
+      animateNumber($("asBanned"), d.stats.banned || 0, "", 700);
+      animateNumber($("asBcast"), d.stats.broadcasts || 0, "", 700);
+      $("asServerTime").textContent = "Server time: " + d.stats.serverTime + " • Daily limit: " + d.stats.dailyLimit;
+    }
+  } catch {}
+}
+$("asRefresh").onclick = adminRefreshStats;
+
+async function adminRefreshUsers() {
+  const box = $("usersList");
+  box.innerHTML = `<div class="empty-state">Memuat...</div>`;
+  try {
+    const r = await fetch("/api/admin/users", { headers: adminHeaders() });
+    const d = await r.json();
+    console.log("[Admin] /api/admin/users response:", d);
+    if (!d.users || !d.users.length) {
+      box.innerHTML = `<div class="empty-state">Belum ada user di backend.<br><small>Kalau user sudah daftar, minta mereka logout lalu login lagi.</small></div>`;
+      return;
+    }
+    box.innerHTML = "";
+    d.users.forEach(u => {
+      const div = document.createElement("div");
+      div.className = "admin-user-row";
+      div.innerHTML = `
+        <div>
+          <div class="uname">${escapeHtml(u.username)} ${u.banned ? ICON_BAN : ""}</div>
+          <div class="umeta">Limit: ${u.limit} • Mail: ${u.messages} • Join: ${new Date(u.joined).toLocaleDateString("id-ID")}</div>
+        </div>
+        <div class="admin-user-actions">
+          ${u.banned
+            ? `<button type="button" class="admin-mini unban" data-act="unban" data-u="${escapeHtml(u.username)}">Unban</button>`
+            : `<button type="button" class="admin-mini ban" data-act="ban" data-u="${escapeHtml(u.username)}">Ban</button>`}
+          <button type="button" class="admin-mini limit" data-act="limit" data-u="${escapeHtml(u.username)}">Limit</button>
+        </div>
+      `;
+      box.appendChild(div);
+    });
+    box.querySelectorAll("button").forEach(btn => {
+      btn.onclick = async () => {
+        const act = btn.dataset.act, username = btn.dataset.u;
+        if (act === "limit") {
+          const n = prompt(`Set limit harian untuk ${username} (0-999):`, "2");
+          if (n === null) return;
+          const r = await fetch("/api/admin/limit", {
+            method: "POST", headers: adminHeaders(),
+            body: JSON.stringify({ username, limit: Number(n) })
+          });
+          const d = await r.json();
+          if (d.status) { alert(d.message); adminRefreshUsers(); adminRefreshStats(); }
+          else alert(d.message || "Gagal set limit");
+        } else if (act === "ban" || act === "unban") {
+          const r = await fetch("/api/admin/ban", {
+            method: "POST", headers: adminHeaders(),
+            body: JSON.stringify({ username, action: act })
+          });
+          const d = await r.json();
+          if (d.status) { adminRefreshUsers(); adminRefreshStats(); }
+          else alert(d.message || "Gagal");
+        }
+      };
+    });
+  } catch (e) {
+    box.innerHTML = `<div class="empty-state">Gagal memuat: ${escapeHtml(e.message)}</div>`;
+  }
+}
+$("usersRefresh").onclick = adminRefreshUsers;
+
+$("bcastSend").onclick = async () => {
+  const msg = $("bcastMsg").value.trim();
+  const res = $("bcastResult");
+  if (!msg) { res.innerHTML = `<div class="result bad" style="display:block;">Pesan broadcast wajib diisi.</div>`; return; }
+  try {
+    const r = await fetch("/api/admin/broadcast", {
+      method: "POST", headers: adminHeaders(),
+      body: JSON.stringify({ message: msg })
+    });
+    const d = await r.json();
+    if (d.status) {
+      res.innerHTML = `<div class="result ok" style="display:block;">${escapeHtml(d.message)}</div>`;
+      $("bcastMsg").value = "";
+      adminRefreshStats();
+    } else {
+      res.innerHTML = `<div class="result bad" style="display:block;">${escapeHtml(d.message || "Gagal")}</div>`;
+    }
+  } catch (e) {
+    res.innerHTML = `<div class="result bad" style="display:block;">Error: ${escapeHtml(e.message)}</div>`;
+  }
+};
+
+$("mailSend").onclick = async () => {
+  const username = $("mailUser").value.trim();
+  const message = $("mailMsg").value.trim();
+  const res = $("mailResult");
+  if (!username || !message) { res.innerHTML = `<div class="result bad" style="display:block;">Username &amp; pesan wajib diisi.</div>`; return; }
+  try {
+    const r = await fetch("/api/admin/mail", {
+      method: "POST", headers: adminHeaders(),
+      body: JSON.stringify({ username, message })
+    });
+    const d = await r.json();
+    if (d.status) {
+      res.innerHTML = `<div class="result ok" style="display:block;">${escapeHtml(d.message)}</div>`;
+      $("mailMsg").value = "";
+      adminRefreshStats();
+    } else {
+      res.innerHTML = `<div class="result bad" style="display:block;">${escapeHtml(d.message || "Gagal")}</div>`;
+    }
+  } catch (e) {
+    res.innerHTML = `<div class="result bad" style="display:block;">Error: ${escapeHtml(e.message)}</div>`;
+  }
+};
+
+document.querySelectorAll(".faq-q").forEach(q => q.onclick = () => q.parentElement.classList.toggle("open"));
+
+syncButtons();
+renderHistory();
+animateCounters();
+
+(function initAuth() {
+  if (localStorage.getItem(ADMIN_KEY) === "1") { enterAdmin(); return; }
+  const saved = localStorage.getItem(AUTH_KEY);
+  if (saved) {
+    const users = loadUsers();
+    if (users[saved]) { currentUser = saved; enterDashboard(); return; }
+  }
+  showLanding();
+})();
+</script>
+</body>
+</html>
